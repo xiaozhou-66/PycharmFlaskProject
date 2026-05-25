@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冀游智览——河北省旅游经济地理可视化系统 (2008-2018)</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div id="app">
+    <header class="header">
+        <div class="header-left">
+            <h1 class="title">冀游智览——河北省旅游经济地理可视化系统 (2008-2018)</h1>
+            <div class="year-selector">
+                <select id="year-select" onchange="onYearChange(this.value)">
+                    <option value="2008">2008年</option>
+                    <option value="2009">2009年</option>
+                    <option value="2010">2010年</option>
+                    <option value="2011">2011年</option>
+                    <option value="2012">2012年</option>
+                    <option value="2013">2013年</option>
+                    <option value="2014">2014年</option>
+                    <option value="2015">2015年</option>
+                    <option value="2016">2016年</option>
+                    <option value="2017">2017年</option>
+                    <option value="2018" selected>2018年</option>
+                </select>
+            </div>
+        </div>
+        <div class="header-right">
+            <span id="current-time" class="clock"></span>
+            <button class="fullscreen-btn" onclick="toggleFullscreen()">全屏</button>
+        </div>
+    </header>
+
+    <main class="main-content" id="main-content">
+        <div class="metrics-row">
+            <div class="metric-card">
+                <div class="metric-label">旅游总收入</div>
+                <div class="metric-value" id="total-revenue">0</div>
+                <div class="metric-unit">亿元</div>
+                <div class="metric-trend up">↑</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">国内游客</div>
+                <div class="metric-value" id="domestic-visitors">0</div>
+                <div class="metric-unit">亿人次</div>
+                <div class="metric-trend up">↑</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">入境游客</div>
+                <div class="metric-value" id="inbound-visitors">0</div>
+                <div class="metric-unit">万人次</div>
+                <div class="metric-trend up">↑</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">同比增长</div>
+                <div class="metric-value" id="growth-rate">0</div>
+                <div class="metric-unit">%</div>
+                <div class="metric-trend up">↑</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="left-column">
+                <div class="panel-card">
+                    <div class="card-title">各市国内游客排名</div>
+                    <div id="city-rank-chart" class="chart-box"></div>
+                </div>
+                <div class="panel-card">
+                    <div class="card-title">各市人均花费对比 (2012)</div>
+                    <div id="avg-spending-chart" class="chart-box"></div>
+                </div>
+            </div>
+
+            <div class="center-column">
+                <div class="panel-card map-card">
+                    <div class="card-title map-title-row">
+                        <span>河北省旅游热力图</span>
+                        <div class="map-metric-tabs">
+                            <button class="map-metric-tab active" data-map-metric="visitors" onclick="switchMapMetric('visitors')">游客量</button>
+                            <button class="map-metric-tab" data-map-metric="revenue" onclick="switchMapMetric('revenue')">旅游收入</button>
+                            <button class="map-metric-tab" data-map-metric="spending" onclick="switchMapMetric('spending')">人均花费</button>
+                        </div>
+                    </div>
+                    <div class="map-dashboard-layout">
+                        <div id="map-chart" class="map-chart-container"></div>
+                        <div class="map-detail-panel">
+                            <div class="map-detail-header">
+                                <div>
+                                    <span class="detail-kicker">城市详情</span>
+                                    <h3 id="side-city-name">保定市</h3>
+                                </div>
+                                <span class="detail-badge" id="side-city-year">2018</span>
+                            </div>
+                            <div class="side-metric-cards">
+                                <div class="side-metric-card"><span>接待人次</span><strong id="side-visitors">--</strong></div>
+                                <div class="side-metric-card"><span>旅游收入</span><strong id="side-revenue">--</strong></div>
+                                <div class="side-metric-card"><span>人均花费</span><strong id="side-spending">--</strong></div>
+                                <div class="side-metric-card growth"><span>十年增长</span><strong id="side-growth">--</strong></div>
+                            </div>
+                            <div class="detail-section">
+                                <div class="detail-section-title">主要景点</div>
+                                <div id="side-spot-list" class="side-spot-list"></div>
+                            </div>
+                            <div class="detail-section trend-section">
+                                <div class="detail-section-title">历年客流趋势</div>
+                                <p class="no-data-hint" id="side-data-hint"></p>
+                                <div id="side-trend-chart" class="side-trend-chart"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <div class="panel-card">
+                    <div class="card-title">入境客源国排名</div>
+                    <div id="top-countries-chart" class="chart-box-large"></div>
+                </div>
+                <div class="panel-card">
+                    <div class="card-title">海外游客构成 (2013)</div>
+                    <div id="overseas-pie-chart" class="chart-box"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-row">
+            <div class="panel-card">
+                <div class="card-title">年度增长率趋势</div>
+                <div id="growth-trend-chart" class="chart-box"></div>
+            </div>
+            <div class="panel-card">
+                <div class="card-title">全省总收入与游客量趋势</div>
+                <div id="total-trend-chart" class="chart-box"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <span class="data-source">数据来源：河北省文化和旅游厅 2008-2018年旅游经济运行报告</span>
+    </footer>
+</div>
+
+<div class="modal-overlay" id="city-modal" style="display:none;">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h3 id="modal-city-name">城市详情</h3>
+            <button class="close-btn" onclick="closeCityModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-left">
+                <h4>主要景点</h4>
+                <div id="modal-spot-list"></div>
+            </div>
+            <div class="modal-right">
+                <h4>历年客流趋势</h4>
+                <p class="no-data-hint" id="data-hint"></p>
+                <div id="modal-trend-chart" class="modal-chart-box"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
